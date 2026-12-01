@@ -17,7 +17,18 @@ pipeline {
                 sh 'docker build -t appgestion-backend:1.0 ./backend'
             }
         }
-
+        stage('Publish Docker Image') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-credentials', usernameVariable: 'DOCKERHUB_USERNAME', passwordVariable: 'DOCKERHUB_TOKEN')]) {
+                    sh '''
+                        printf '%s' "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+                        docker tag appgestion-backend:1.0 "$DOCKERHUB_USERNAME/appgestion-backend:1.0"
+                        docker push "$DOCKERHUB_USERNAME/appgestion-backend:1.0"
+                        docker logout
+                    '''
+                }
+            }
+        }
         stage('Deploy Backend') {
             steps {
                 withCredentials([string(credentialsId: 'mysql-root-password', variable: 'MYSQL_ROOT_PASSWORD')]) {
