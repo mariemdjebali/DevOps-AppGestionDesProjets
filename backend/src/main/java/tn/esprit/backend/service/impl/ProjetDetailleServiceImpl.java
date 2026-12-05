@@ -1,7 +1,11 @@
+
 package tn.esprit.backend.service.impl;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import tn.esprit.backend.entity.Projet;
 import tn.esprit.backend.entity.ProjetDetaille;
 import tn.esprit.backend.repository.ProjetDetailleRepository;
@@ -23,8 +27,25 @@ public class ProjetDetailleServiceImpl implements IProjetDetailleService {
     }
 
     @Override
+    @Transactional
     public ProjetDetaille updateProjetDetaille(ProjetDetaille projetDetaille) {
-        return projetDetailleRepository.save(projetDetaille);
+
+        if (projetDetaille.getId() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "ID obligatoire");
+        }
+
+        ProjetDetaille existingProjetDetaille = projetDetailleRepository
+                .findById(projetDetaille.getId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Projet detaille introuvable"));
+
+        existingProjetDetaille.setDescription(projetDetaille.getDescription());
+        existingProjetDetaille.setTechnologie(projetDetaille.getTechnologie());
+        existingProjetDetaille.setCoutProvisoire(projetDetaille.getCoutProvisoire());
+        existingProjetDetaille.setDateDebut(projetDetaille.getDateDebut());
+
+        return projetDetailleRepository.save(existingProjetDetaille);
     }
 
     @Override

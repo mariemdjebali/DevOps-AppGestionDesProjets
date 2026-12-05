@@ -1,7 +1,11 @@
+
 package tn.esprit.backend.service.impl;
 
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import tn.esprit.backend.entity.Projet;
 import tn.esprit.backend.repository.ProjetRepository;
 import tn.esprit.backend.service.IProjetService;
@@ -20,8 +24,22 @@ public class ProjetServiceImpl implements IProjetService {
     }
 
     @Override
+    @Transactional
     public Projet updateProjet(Projet projet) {
-        return projetRepository.save(projet);
+
+        if (projet.getId() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "ID obligatoire");
+        }
+
+        Projet existingProjet = projetRepository
+                .findById(projet.getId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Projet introuvable"));
+
+        existingProjet.setSujet(projet.getSujet());
+
+        return projetRepository.save(existingProjet);
     }
 
     @Override
