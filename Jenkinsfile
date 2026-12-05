@@ -11,7 +11,15 @@ pipeline {
                 }
             }
         }
-
+        stage('SonarQube Analysis') {
+            steps {
+                dir('backend') {
+                    withSonarQubeEnv('SonarQube') {
+                        sh './mvnw sonar:sonar -Dsonar.projectKey=DevOps-AppGestionDesProjets'
+                    }
+                }
+            }
+        }
         stage('Build Docker Image') {
             steps {
                 sh 'docker build -t appgestion-backend:1.0 ./backend'
